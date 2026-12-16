@@ -69,7 +69,7 @@ class CombatEnvironment:
             movement_unit.position = movement_unit.position - 1 if movement_unit.position > 0 else 0
             movement_unit.position = movement_unit.position if movement_unit.position != enemy_unit.position else movement_unit.position + 1
         elif action == Action.MOVE_RIGHT:
-            movement_unit.position = movement_unit.position + 1 if movement_unit.position <= self.config.battlefield_size else self.config.battlefield_size - 1
+            movement_unit.position = movement_unit.position + 1 if movement_unit.position < self.config.battlefield_size else self.config.battlefield_size - 1
             movement_unit.position = movement_unit.position if movement_unit.position != enemy_unit.position else movement_unit.position - 1
     
     def _resolve_attacks(self,
@@ -92,12 +92,13 @@ class CombatEnvironment:
     
     def _determine_outcome(self) -> Outcome:
         outcome = Outcome.ONGOING        
-        if (self.state.ranger.is_alive == False and self.state.chaser.is_alive == False):
+        if self.state.tick >= self.config.max_ticks:
+            outcome = Outcome.TIMEOUT
+        elif (self.state.ranger.is_alive == False and self.state.chaser.is_alive == False):
             outcome = Outcome.DRAW
         elif (self.state.ranger.is_alive == False):
             outcome = Outcome.CHASER_WIN
         elif (self.state.chaser.is_alive == False):
             outcome = Outcome.RANGER_WIN
-        elif self.state.tick >= self.config.max_ticks:
-            outcome = Outcome.TIMEOUT
+        
         return outcome
