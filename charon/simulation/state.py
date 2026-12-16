@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from enum import Enum, auto
-from unit import Unit
+from .unit import Unit
 
 class GameState:
     def __init__(

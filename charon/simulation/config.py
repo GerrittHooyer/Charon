@@ -1,4 +1,4 @@
-from unit import UnitStats
+from .unit import UnitStats
 
 ranger_stats = UnitStats(
     name="ranger",
