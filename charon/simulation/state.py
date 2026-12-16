@@ -18,6 +18,10 @@ class Outcome(Enum):
     CHASER_WIN = auto()
     DRAW = auto()
     TIMEOUT = auto()
+    
+class UnitId(Enum):
+    RANGER = auto()
+    CHASER = auto()
 
 @dataclass(frozen=True)
 class Observation:
@@ -29,3 +33,5 @@ class Observation:
     enemy_cooldown: int
     battlefield_size: int
     ticks_remaining: int
+    
+    
