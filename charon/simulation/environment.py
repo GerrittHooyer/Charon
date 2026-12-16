@@ -66,10 +66,10 @@ class CombatEnvironment:
     
     def _move_unit(self, movement_unit: Unit, enemy_unit: Unit, action: Action):
         if action == Action.MOVE_LEFT:
-            movement_unit.position = movement_unit.position - 1 if movement_unit.position > 0 else 1
+            movement_unit.position = movement_unit.position - 1 if movement_unit.position > 0 else 0
             movement_unit.position = movement_unit.position if movement_unit.position != enemy_unit.position else movement_unit.position + 1
         elif action == Action.MOVE_RIGHT:
-            movement_unit.position = movement_unit.position + 1 if movement_unit.position <= self.config.battlefield_size else self.config.battlefield_size
+            movement_unit.position = movement_unit.position + 1 if movement_unit.position <= self.config.battlefield_size else self.config.battlefield_size - 1
             movement_unit.position = movement_unit.position if movement_unit.position != enemy_unit.position else movement_unit.position - 1
     
     def _resolve_attacks(self,

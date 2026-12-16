@@ -9,7 +9,7 @@ class GameState:
             chaser: Unit):
         self.ranger = ranger
         self.chaser = chaser
-        self.tick = 1
+        self.tick = 0
         self.outcome = Outcome.ONGOING
 
 class Outcome(Enum):
