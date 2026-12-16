@@ -33,34 +33,29 @@ class CombatEnvironment:
             chaser_action=chaser_action
         )
         self.state.outcome = self._determine_outcome()
-        return self.state.outcome()
+        self.state.tick += 1
+        return self.state.outcome
 
     def observe(self, unitId: UnitId) -> Observation:
-        observation = Observation()
         battlefield_size = self.config.battlefield_size
         ticks_remaining = self.config.max_ticks - self.state.tick
+        own_unit = None
+        enemy_unit = None
         if unitId == UnitId.RANGER:
-            observation = Observation(
-                own_position=self.state.ranger.position,
-                own_health=self.state.ranger.health,
-                own_cooldown=self.state.ranger.cooldown_remaining,
-                enemy_health=self.state.chaser.health,
-                enemy_position=self.state.chaser.position,
-                enemy_cooldown=self.state.chaser.cooldown_remaining,
-                battlefield_size=battlefield_size,
-                ticks_remaining=ticks_remaining
-            )
+            own_unit = self.state.ranger 
+            enemy_unit = self.state.chaser           
         elif unitId == UnitId.CHASER:
-            observation = Observation(
-                own_position=self.state.chaser.position,
-                own_health=self.state.chaser.health,
-                own_cooldown=self.state.chaser.cooldown_remaining,
-                enemy_health=self.state.ranger.health,
-                enemy_position=self.state.ranger.position,
-                enemy_cooldown=self.state.ranger.cooldown_remaining,
-                battlefield_size=battlefield_size,
-                ticks_remaining=ticks_remaining)        
-        return observation
+            own_unit = self.state.chaser 
+            enemy_unit = self.state.ranger       
+        return Observation(
+                    own_position=own_unit.position,
+                    own_health=own_unit.health,
+                    own_cooldown=own_unit.cooldown_remaining,
+                    enemy_health=enemy_unit.health,
+                    enemy_position=enemy_unit.position,
+                    enemy_cooldown=enemy_unit.cooldown_remaining,
+                    battlefield_size=battlefield_size,
+                    ticks_remaining=ticks_remaining)
     
     def _resolve_movement(
         self, 
@@ -86,7 +81,7 @@ class CombatEnvironment:
     
     def _perform_attack(self, attacking_unit: Unit, enemy_unit: Unit, action: Action):
         if action == Action.ATTACK:
-            if attacking_unit.distance_to(self.state.chaser) < attacking_unit.stats.attack_range and attacking_unit.can_attack:
+            if attacking_unit.distance_to(enemy_unit) <= attacking_unit.stats.attack_range and attacking_unit.can_attack:
                 enemy_unit.take_damage(attacking_unit.stats.attack_damage)
                 attacking_unit.cooldown_remaining = attacking_unit.stats.attack_cooldown
     
@@ -96,11 +91,13 @@ class CombatEnvironment:
         return
     
     def _determine_outcome(self) -> Outcome:
-        outcome = Outcome.ONGOING
+        outcome = Outcome.ONGOING        
         if (self.state.ranger.is_alive == False and self.state.chaser.is_alive == False):
             outcome = Outcome.DRAW
         elif (self.state.ranger.is_alive == False):
             outcome = Outcome.CHASER_WIN
         elif (self.state.chaser.is_alive == False):
             outcome = Outcome.RANGER_WIN
+        elif self.state.tick >= self.config.max_ticks:
+            outcome = Outcome.TIMEOUT
         return outcome
