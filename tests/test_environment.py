@@ -62,7 +62,7 @@ def test_reset_manual_adjustment(environment):
     environment.state.ranger.health = 1
     environment.state.chaser.health = 1
     environment.state.ranger.cooldown_remaining = 2
-    environment.state.ranger.cooldown_remaining = 2
+    environment.state.chaser.cooldown_remaining = 2
     environment.state.tick = 50
     environment.reset()
     assert(environment.state.outcome == Outcome.ONGOING)
@@ -136,18 +136,34 @@ def test_observations(environment, action_pairs: list[tuple[Action,Action]], uni
                            Observation(
                                own_position=10,
                                own_health=15,
-                               own_cooldown=0,
+                               own_cooldown=7,
                                enemy_position=15,
                                enemy_health=5,
-                               enemy_cooldown=0,
+                               enemy_cooldown=5,
+                               battlefield_size=32,
+                               ticks_remaining=100
+                           )),
+                          (SimulationConfig(
+                             ranger_stats=UnitStats("Ranger",15,10,10,10,5),
+                             ranger_start_position = 10,
+                             chaser_stats=UnitStats("Chaser",5,5,5,5,10),
+                             chaser_start_position=15),
+                           UnitId.CHASER,
+                           Observation(
+                               own_position=15,
+                               own_health=5,
+                               own_cooldown=5,
+                               enemy_position=10,
+                               enemy_health=15,
+                               enemy_cooldown=7,
                                battlefield_size=32,
                                ticks_remaining=100
                            ))
                           ])
 def test_asymmetric_observations(make_environment, config: SimulationConfig, unit_id: UnitId, expected_observation: Observation):
     environment = make_environment(config)
-    environment.state.ranger.cooldown_remaining = config.ranger_stats.attack_cooldown
-    environment.state.chaser.cooldown_remaining = config.chaser_stats.attack_cooldown
+    environment.state.ranger.cooldown_remaining = 7
+    environment.state.chaser.cooldown_remaining = 5
     observation = environment.observe(unit_id)
     assert observation == expected_observation
     
