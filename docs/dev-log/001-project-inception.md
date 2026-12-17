@@ -38,4 +38,5 @@ The next steps are implementing an actual simulation, with a very simple agents.
 
 ## References
 [PyTest Documentation](https://docs.pytest.org/en/stable/index.html)
+
 [Python Dataclass Documentation](https://docs.python.org/3/library/dataclasses.html)
