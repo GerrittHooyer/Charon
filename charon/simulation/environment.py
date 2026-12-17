@@ -32,7 +32,7 @@ class CombatEnvironment:
             ranger_action=ranger_action,
             chaser_action=chaser_action
         )
-        self.state.tick += 1
+        self.state.tick = self.state.tick + 1 if self.state.tick < self.config.max_ticks else self.state.tick
         self.state.outcome = self._determine_outcome()        
         return self.state.outcome
 

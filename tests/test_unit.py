@@ -37,7 +37,7 @@ def test_death():
         stats=stats, 
         position=0)
     unit.take_damage(damage)
-    assert(unit.is_alive == False)
+    assert not unit.is_alive
     
 def test_cooldown():
     unit = Unit(
@@ -63,4 +63,4 @@ def test_can_attack():
     )
     unit.cooldown_remaining = stats.attack_cooldown
     unit.tick_cooldown()
-    assert(unit.can_attack == False)
+    assert not unit.can_attack
