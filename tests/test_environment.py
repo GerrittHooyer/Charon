@@ -1,22 +1,8 @@
 import pytest
-from charon.simulation.environment import CombatEnvironment
 from charon.simulation.config import SimulationConfig
-from charon.simulation.state import GameState, Outcome, Observation, UnitId
-from charon.simulation.unit import Unit, UnitStats
+from charon.simulation.state import Outcome, Observation, UnitId
+from charon.simulation.unit import UnitStats
 from charon.simulation.actions import Action
-
-@pytest.fixture
-def make_environment():
-    def _make_environment(config: SimulationConfig) -> CombatEnvironment:
-        state = GameState(Unit(config.ranger_stats,config.ranger_start_position),Unit(config.chaser_stats, config.chaser_start_position))
-        return CombatEnvironment(config, state)
-    return _make_environment
-
-@pytest.fixture
-def environment(make_environment) -> CombatEnvironment:
-    config = SimulationConfig()
-    return make_environment(config)
-
 
 @pytest.mark.parametrize("max_ticks,iterations,expected_tick",
                          [(0,0,0),
@@ -193,4 +179,15 @@ def test_is_finished(environment, outcome: Outcome, expected_is_finished: bool):
     environment.state.outcome = outcome
     assert environment.is_finished == expected_is_finished
     
-
+@pytest.mark.parametrize("outcome,action_pairs",
+                         [(Outcome.RANGER_WIN,[(Action.MOVE_RIGHT,Action.MOVE_RIGHT)]*5),
+                          (Outcome.CHASER_WIN,[(Action.MOVE_RIGHT,Action.MOVE_RIGHT)]*5),
+                          (Outcome.TIMEOUT,[(Action.MOVE_RIGHT,Action.MOVE_RIGHT)]*5),
+                          (Outcome.DRAW,[(Action.MOVE_RIGHT,Action.MOVE_RIGHT)]*5)])
+def test_finished_environment(environment, outcome: Outcome, action_pairs: list[tuple[Action,Action]]):
+    environment.state.outcome = outcome
+    observation_a = environment.observe(UnitId.RANGER)
+    for ranger_action, chaser_action in action_pairs:
+        environment.step(ranger_action, chaser_action)
+    observation_b = environment.observe(UnitId.RANGER)
+    assert observation_a == observation_b

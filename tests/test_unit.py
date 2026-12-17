@@ -1,26 +1,6 @@
 import pytest
 from charon.simulation.unit import Unit, UnitStats
 
-@pytest.fixture
-def unit_stats():
-    return UnitStats(
-        name="Test Unit", 
-        max_health=30, 
-        attack_damage=1, 
-        attack_range=2, 
-        attack_cooldown=3, 
-        movement_speed=4)
-
-@pytest.fixture
-def unit(make_unit) -> Unit:
-    return make_unit(0)
-
-@pytest.fixture
-def make_unit(unit_stats: UnitStats):
-    def _make_unit(position: int) -> Unit:
-        return Unit(unit_stats, position)
-    return _make_unit
-
 def test_new_unit_initial_state(unit, unit_stats):
     assert unit.health == unit_stats.max_health
     assert unit.can_attack
