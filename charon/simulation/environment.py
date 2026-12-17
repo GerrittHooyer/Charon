@@ -65,13 +65,14 @@ class CombatEnvironment:
         self._move_unit(self.state.ranger, self.state.chaser, ranger_action)
         self._move_unit(self.state.chaser, self.state.ranger, chaser_action)
     
-    def _move_unit(self, movement_unit: Unit, enemy_unit: Unit, action: Action):
+    def _move_unit(self, movement_unit: Unit, enemy_unit: Unit, action: Action):        
+        start_position = movement_unit.position
         if action == Action.MOVE_LEFT:
             movement_unit.position = movement_unit.position - movement_unit.stats.movement_speed if movement_unit.position - movement_unit.stats.movement_speed > 0 else 0
-            movement_unit.position = movement_unit.position if movement_unit.position != enemy_unit.position else movement_unit.position + 1
+            movement_unit.position = movement_unit.position if (start_position > enemy_unit.position and movement_unit.position > enemy_unit.position) or start_position < enemy_unit.position else enemy_unit.position + 1
         elif action == Action.MOVE_RIGHT:
             movement_unit.position = movement_unit.position + movement_unit.stats.movement_speed if movement_unit.position + movement_unit.stats.movement_speed < self.config.battlefield_size else self.config.battlefield_size - 1
-            movement_unit.position = movement_unit.position if movement_unit.position != enemy_unit.position else movement_unit.position - 1
+            movement_unit.position = movement_unit.position if (start_position < enemy_unit.position and movement_unit.position < enemy_unit.position) or start_position > enemy_unit.position else enemy_unit.position - 1
     
     def _resolve_attacks(self,
         ranger_action: Action, 
