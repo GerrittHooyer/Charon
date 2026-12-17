@@ -13,13 +13,20 @@ This way, once we start creating changes to our 1D environment, we can test that
 ## Implementation
 
 I built the following:
+
     1. A Unit Class, along with a UnitStats class. This is very generic right now, as there's no meaningful change in behaviour between our Ranger and Chaser units.
+
     2. An Action enumeration, so we have an easy reference to what we want our Units to do.
+
     3. A GameState class, that stores the current state of the simulation, including our ranger, chaser, the tick of the simulation, and the Outcome, which is another Enum covering all of our valid simulation outcomes. There is also a UnitId Enum to allow us to easily 'select' which unit we are interested in. It's very simple for now, as we only have 2 units in the entire simulation.
+    
     4. An Observation class. This lives alongside the GameState, and will be the interface through which our agents see the world.
+    
     5. A CombatEnvironment class, that controls moving the simulation forward and sets the rules of collision, attack resolution, cooldowns, and setting the outcome.
-    7. A SimulationConfig class, that allows us to easily change the parameters of the simulation. Great for testing, and in the future, training the agents!
-    8. Unit tests to make sure all of this stuff works. We want to be able to ensure that any changes we make to these classes conform to the expected behaviour we lay out in these tests.
+    
+    6. A SimulationConfig class, that allows us to easily change the parameters of the simulation. Great for testing, and in the future, training the agents!
+    
+    7. Unit tests to make sure all of this stuff works. We want to be able to ensure that any changes we make to these classes conform to the expected behaviour we lay out in these tests.
 
 ## Problems encountered
 
