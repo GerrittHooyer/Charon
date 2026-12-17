@@ -29,7 +29,7 @@ def test_new_unit_initial_state(unit, unit_stats):
     assert unit.position == 0
     
 @pytest.mark.parametrize("expected_health",
-                         [(30,40,1,0)])
+                         [30,40,1,0])
 def test_new_unit_health(expected_health: int):
     stats = UnitStats(
         name="",

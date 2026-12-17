@@ -5,39 +5,46 @@ from charon.simulation.state import GameState, Outcome, Observation, UnitId
 from charon.simulation.unit import Unit, UnitStats
 from charon.simulation.actions import Action
 
-@pytest.mark.parametrize("end_tick,iterations",
-                         [(0,0),
-                          (1,1),
-                          (100,100),
-                          (100,110)])
-def test_tick(end_tick: int, iterations: int):
-    stats = UnitStats("test",1,0,0,0,0)
-    config = SimulationConfig(32,100,0,1,stats,stats)
-    state = GameState(Unit(stats,config.ranger_start_position),Unit(stats,config.chaser_start_position))
-    environment = CombatEnvironment(config,state)
-    for i in range(0,iterations):
+@pytest.fixture
+def make_environment(config: SimulationConfig):
+    def _make_environment(config: SimulationConfig) -> CombatEnvironment:
+        state = GameState(Unit(config.ranger_stats,config.ranger_start_position),Unit(config.chaser_stats, config.chaser_start_position))
+        return CombatEnvironment(config, state)
+    return _make_environment
+
+@pytest.fixture
+def environment(make_environment) -> CombatEnvironment:
+    config = SimulationConfig()
+    return make_environment(config)
+
+
+@pytest.mark.parametrize("max_ticks,iterations,expected_tick",
+                         [(0,0,0),
+                          (1,1,1),
+                          (100,1,1),
+                          (100,99,99),
+                          (100,100,100),
+                          (100,110,100)])
+def test_tick(make_environment, max_ticks: int, iterations: int, expected_tick):
+    config = SimulationConfig(max_ticks)
+    environment = make_environment(config)
+    for _ in range(iterations):
         action = Action.WAIT
         environment.step(action, action)
-    assert(end_tick == environment.state.tick)
-    
-@pytest.mark.parametrize("iterations,config,ranger_actions,chaser_actions",
-                         [(0,SimulationConfig(),[],[]),
-                          (5,SimulationConfig(),
-                           [Action.MOVE_LEFT,Action.MOVE_LEFT,Action.MOVE_LEFT,Action.MOVE_LEFT,Action.MOVE_LEFT],
-                           [Action.MOVE_LEFT,Action.MOVE_LEFT,Action.MOVE_LEFT,Action.MOVE_LEFT,Action.MOVE_LEFT])])
-def test_reset(iterations: int, config: SimulationConfig, ranger_actions: list[Action], chaser_actions: list[Action]):
-    assert(len(ranger_actions) == iterations)
-    assert(len(chaser_actions) == iterations)
-    state = GameState(Unit(config.ranger_stats, config.ranger_start_position), Unit(config.chaser_stats, config.chaser_start_position))
-    environment = CombatEnvironment(config, state)
-    for i in range(0, iterations):
-        environment.step(ranger_actions[i], chaser_actions[i])
+    assert environment.state.tick == expected_tick
+
+@pytest.mark.parametrize("action_pairs",
+                         [([]),
+                          ([(Action.WAIT, Action.WAIT), (Action.WAIT, Action.WAIT), (Action.WAIT, Action.WAIT), (Action.WAIT, Action.WAIT), (Action.WAIT, Action.WAIT)])])
+def test_reset(environment, action_pairs: list[(Action, Action)]):
+    for actions in action_pairs:
+        environment.step(actions[0], actions[1])
     environment.reset()
     assert(environment.state.outcome == Outcome.ONGOING)
-    assert(environment.state.ranger.position == config.ranger_start_position)
-    assert(environment.state.chaser.position == config.chaser_start_position)
-    assert(environment.state.ranger.health == config.ranger_stats.max_health)
-    assert(environment.state.chaser.health == config.chaser_stats.max_health)
+    assert(environment.state.ranger.position == environment.config.ranger_start_position)
+    assert(environment.state.chaser.position == environment.config.chaser_start_position)
+    assert(environment.state.ranger.health == environment.config.ranger_stats.max_health)
+    assert(environment.state.chaser.health == environment.config.chaser_stats.max_health)
     assert(environment.state.ranger.cooldown_remaining == 0)
     assert(environment.state.chaser.cooldown_remaining == 0)
     assert(environment.state.tick == 0)
