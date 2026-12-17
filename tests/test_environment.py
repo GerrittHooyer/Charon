@@ -77,16 +77,48 @@ def test_reset_manual_adjustment(environment):
 @pytest.mark.parametrize("action_pairs,unit_id,expected_observation",
                          [([],
                            UnitId.RANGER, 
-                           Observation(own_position=8,own_health=30,own_cooldown=0,enemy_position=24,enemy_health=30,enemy_cooldown=0,battlefield_size=32,ticks_remaining=100)),
+                           Observation(
+                               own_position=8,
+                               own_health=30,
+                               own_cooldown=0,
+                               enemy_position=24,
+                               enemy_health=30,
+                               enemy_cooldown=0,
+                               battlefield_size=32,
+                               ticks_remaining=100)),
                           ([],
                            UnitId.CHASER, 
-                           Observation(own_position=24,own_health=30,own_cooldown=0,enemy_position=8,enemy_health=30,enemy_cooldown=0,battlefield_size=32,ticks_remaining=100)),
+                           Observation(
+                               own_position=24,
+                               own_health=30,
+                               own_cooldown=0,
+                               enemy_position=8,
+                               enemy_health=30,
+                               enemy_cooldown=0,
+                               battlefield_size=32,
+                               ticks_remaining=100)),
                           ([(Action.MOVE_LEFT,Action.MOVE_RIGHT)] * 5,
                            UnitId.RANGER, 
-                           Observation(own_position=3,own_health=30,own_cooldown=0,enemy_position=29,enemy_health=30,enemy_cooldown=0,battlefield_size=32,ticks_remaining=95)),
+                           Observation(
+                               own_position=3,
+                               own_health=30,
+                               own_cooldown=0,
+                               enemy_position=29,
+                               enemy_health=30,
+                               enemy_cooldown=0,
+                               battlefield_size=32,
+                               ticks_remaining=95)),
                           ([(Action.MOVE_LEFT,Action.MOVE_RIGHT)] * 5,
                            UnitId.CHASER, 
-                           Observation(own_position=29,own_health=30,own_cooldown=0,enemy_position=3,enemy_health=30,enemy_cooldown=0,battlefield_size=32,ticks_remaining=95))
+                           Observation(
+                               own_position=29,
+                               own_health=30,
+                               own_cooldown=0,
+                               enemy_position=3,
+                               enemy_health=30,
+                               enemy_cooldown=0,
+                               battlefield_size=32,
+                               ticks_remaining=95))
                           ])
 def test_observations(environment, action_pairs: list[tuple[Action,Action]], unit_id: UnitId, expected_observation: Observation):
     for ranger_action, chaser_action in action_pairs:
@@ -105,10 +137,19 @@ def test_observations(environment, action_pairs: list[tuple[Action,Action]], uni
                           ])
 def test_outcome(make_environment, config: SimulationConfig, action_pairs: list[tuple[Action,Action]], expected_outcome: Outcome):
     environment = make_environment(config)
-    outcome = None
+    outcome = environment.state.outcome
     for ranger_action, chaser_action in action_pairs:
         outcome = environment.step(ranger_action, chaser_action)
-    assert environment.state.outcome == expected_outcome
-    assert outcome != None
+    assert outcome == environment.state.outcome == expected_outcome
+    
+@pytest.mark.parametrize("outcome, expected_is_finished",
+                         [(Outcome.ONGOING, False),
+                          (Outcome.DRAW, True),
+                          (Outcome.TIMEOUT, True),
+                          (Outcome.CHASER_WIN, True),
+                          (Outcome.RANGER_WIN, True)])
+def test_is_finished(environment, outcome: Outcome, expected_is_finished: bool):
+    environment.state.outcome = outcome
+    assert environment.is_finished == expected_is_finished
     
 
