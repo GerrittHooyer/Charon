@@ -67,12 +67,17 @@ class CombatEnvironment:
     
     def _move_unit(self, movement_unit: Unit, enemy_unit: Unit, action: Action):        
         start_position = movement_unit.position
+        enemy_position = enemy_unit.position
         if action == Action.MOVE_LEFT:
-            movement_unit.position = movement_unit.position - movement_unit.stats.movement_speed if movement_unit.position - movement_unit.stats.movement_speed > 0 else 0
-            movement_unit.position = movement_unit.position if (start_position > enemy_unit.position and movement_unit.position > enemy_unit.position) or start_position < enemy_unit.position else enemy_unit.position + 1
+            intended_position = movement_unit.position - movement_unit.stats.movement_speed            
+            enemy_in_path = start_position > enemy_position and intended_position <= enemy_position     
+            movement_unit.position = max(intended_position, 0)
+            movement_unit.position = movement_unit.position if not enemy_in_path else enemy_unit.position + 1
         elif action == Action.MOVE_RIGHT:
-            movement_unit.position = movement_unit.position + movement_unit.stats.movement_speed if movement_unit.position + movement_unit.stats.movement_speed < self.config.battlefield_size else self.config.battlefield_size - 1
-            movement_unit.position = movement_unit.position if (start_position < enemy_unit.position and movement_unit.position < enemy_unit.position) or start_position > enemy_unit.position else enemy_unit.position - 1
+            intended_position = movement_unit.position + movement_unit.stats.movement_speed              
+            enemy_in_path = start_position < enemy_position and intended_position >= enemy_position
+            movement_unit.position = min(intended_position, self.config.battlefield_size - 1)          
+            movement_unit.position = movement_unit.position if not enemy_in_path else enemy_unit.position - 1
     
     def _resolve_attacks(self,
         ranger_action: Action, 

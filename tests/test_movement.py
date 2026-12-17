@@ -83,7 +83,10 @@ def test_collision(make_unit_stats, make_environment, mover_starting_position: i
 
 @pytest.mark.parametrize("ranger_start_position,ranger_end_position,chaser_start_position,chaser_end_position,ranger_action,chaser_action,ranger_movement_speed,chaser_movement_speed",
                          [(5,10,20,15,Action.MOVE_RIGHT,Action.MOVE_LEFT,5,5),
-                          (5,5,6,7,Action.MOVE_RIGHT,Action.MOVE_RIGHT,1,1)],)
+                          (5,5,6,7,Action.MOVE_RIGHT,Action.MOVE_RIGHT,1,1),
+                          (5,4,6,5,Action.MOVE_LEFT,Action.MOVE_LEFT,1,1),
+                          (5,6,7,7,Action.MOVE_RIGHT,Action.MOVE_LEFT,1,1),
+                          (5,5,6,6,Action.MOVE_RIGHT,Action.MOVE_LEFT,1,1)])
 def test_simultaneous_movement(make_unit_stats, make_environment, ranger_start_position:int, ranger_end_position:int, chaser_start_position:int, chaser_end_position:int, ranger_action:Action, chaser_action:Action, ranger_movement_speed: int, chaser_movement_speed:int):
     config = SimulationConfig(
         ranger_start_position=ranger_start_position,
