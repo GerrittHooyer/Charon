@@ -121,10 +121,10 @@ def test_observations(environment, action_pairs: list[tuple[Action,Action]], uni
                            UnitId.RANGER,
                            Observation(
                                own_position=10,
-                               own_health=15,
+                               own_health=10,
                                own_cooldown=7,
                                enemy_position=15,
-                               enemy_health=5,
+                               enemy_health=1,
                                enemy_cooldown=5,
                                battlefield_size=32,
                                ticks_remaining=100
@@ -137,10 +137,10 @@ def test_observations(environment, action_pairs: list[tuple[Action,Action]], uni
                            UnitId.CHASER,
                            Observation(
                                own_position=15,
-                               own_health=5,
+                               own_health=1,
                                own_cooldown=5,
                                enemy_position=10,
-                               enemy_health=15,
+                               enemy_health=10,
                                enemy_cooldown=7,
                                battlefield_size=32,
                                ticks_remaining=100
@@ -150,6 +150,8 @@ def test_asymmetric_observations(make_environment, config: SimulationConfig, uni
     environment = make_environment(config)
     environment.state.ranger.cooldown_remaining = 7
     environment.state.chaser.cooldown_remaining = 5
+    environment.state.ranger.take_damage(5)
+    environment.state.chaser.take_damage(4)
     observation = environment.observe(unit_id)
     assert observation == expected_observation
     

@@ -5,14 +5,27 @@ from charon.simulation.state import GameState
 from charon.simulation.unit import Unit, UnitStats
 
 @pytest.fixture
-def unit_stats():
-    return UnitStats(
-        name="Test Unit", 
-        max_health=30, 
-        attack_damage=1, 
-        attack_range=2, 
-        attack_cooldown=3, 
-        movement_speed=4)
+def unit_stats(make_unit_stats):
+    return make_unit_stats()
+    
+@pytest.fixture
+def make_unit_stats():
+    def _make_unit_stats(
+        name="Test Unit",
+        max_health=30,
+        attack_damage=1,
+        attack_range=2,
+        attack_cooldown=3,
+        movement_speed=4
+        ) -> UnitStats:
+        return UnitStats(
+            name,
+            max_health,
+            attack_damage,
+            attack_range,
+            attack_cooldown,
+            movement_speed)
+    return _make_unit_stats
 
 @pytest.fixture
 def unit(make_unit) -> Unit:
