@@ -4,16 +4,16 @@ from charon.simulation.unit import Unit, UnitStats
 @pytest.fixture
 def unit_stats():
     return UnitStats(
-    name="Test Unit", 
-    max_health=30, 
-    attack_damage=1, 
-    attack_range=2, 
-    attack_cooldown=3, 
-    movement_speed=4)
+        name="Test Unit", 
+        max_health=30, 
+        attack_damage=1, 
+        attack_range=2, 
+        attack_cooldown=3, 
+        movement_speed=4)
 
 @pytest.fixture
-def unit(unit_stats: UnitStats):
-    return Unit(unit_stats, position=0)
+def unit(make_unit) -> Unit:
+    return make_unit(0)
 
 @pytest.fixture
 def make_unit(unit_stats: UnitStats):
@@ -27,6 +27,19 @@ def test_new_unit_initial_state(unit, unit_stats):
     assert unit.cooldown_remaining == 0
     assert unit.is_alive
     assert unit.position == 0
+    
+@pytest.mark.parametrize("expected_health",
+                         [(30,40,1,0)])
+def test_new_unit_health(expected_health: int):
+    stats = UnitStats(
+        name="",
+        max_health = expected_health,
+        attack_damage=0,
+        attack_range=0,
+        attack_cooldown=0,
+        movement_speed=0)
+    unit = Unit(stats, 0)
+    assert unit.health == expected_health
 
 @pytest.mark.parametrize("iterations, damage, expected_health", 
                          [(1,5,25),
@@ -46,7 +59,6 @@ def test_take_damage(unit,iterations: int, damage: int, expected_health: int):
                           (30, False),
                           (15,True),
                           (29,True),
-                          (30,False),
                           (31,False)])
 def test_is_alive(unit, damage: int, expected_alive: bool):
     unit.take_damage(damage)
@@ -68,7 +80,9 @@ def test_cooldown(unit, starting_cooldown: int, ticks: int, expected_cooldown: i
                          [(0,0,True),
                           (5,0,False),
                           (5,5,True),
-                          (5,3,False),])
+                          (5,3,False),
+                          (5,4,False),
+                          (5,6,True)])
 def test_can_attack(unit, cooldown_remaining: int, ticks: int, expected_can_attack: bool):
     unit.cooldown_remaining = cooldown_remaining
     for _ in range(ticks):
