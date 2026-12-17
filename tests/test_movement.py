@@ -38,10 +38,10 @@ def test_movement(starting_position: int, ending_position: int, unitId: UnitId, 
 
 @pytest.mark.parametrize("mover_starting_position,mover_ending_position,blocker_starting_position,blocker_ending_position,unitId,action,ranger_stats,chaser_stats", 
                           [
-                                (0,0,1,1,UnitId.RANGER,Action.MOVE_RIGHT,UnitStats("Ranger",30,1,1,1,1),UnitStats("Chaser",30,1,1,1,1)),
-                                (1,1,0,0,UnitId.RANGER,Action.MOVE_LEFT,UnitStats("Ranger",30,1,1,1,1),UnitStats("Chaser",30,1,1,1,1)),
-                                (1,1,0,0,UnitId.CHASER,Action.MOVE_RIGHT,UnitStats("Ranger",30,1,1,1,1),UnitStats("Chaser",30,1,1,1,1)),
-                                (0,0,1,1,UnitId.CHASER,Action.MOVE_LEFT,UnitStats("Ranger",30,1,1,1,1),UnitStats("Chaser",30,1,1,1,1)),
+                                (10,10,11,11,UnitId.RANGER,Action.MOVE_RIGHT,UnitStats("Ranger",30,1,1,1,1),UnitStats("Chaser",30,1,1,1,1)),
+                                (11,11,10,10,UnitId.RANGER,Action.MOVE_LEFT,UnitStats("Ranger",30,1,1,1,1),UnitStats("Chaser",30,1,1,1,1)),
+                                (10,10,11,11,UnitId.CHASER,Action.MOVE_RIGHT,UnitStats("Ranger",30,1,1,1,1),UnitStats("Chaser",30,1,1,1,1)),
+                                (11,11,10,10,UnitId.CHASER,Action.MOVE_LEFT,UnitStats("Ranger",30,1,1,1,1),UnitStats("Chaser",30,1,1,1,1)),
                               ])  
 def test_collision(mover_starting_position: int, mover_ending_position: int, blocker_starting_position:int, blocker_ending_position: int, unitId: UnitId, action: Action, ranger_stats: UnitStats, chaser_stats: UnitStats):
     config = None
