@@ -21,6 +21,8 @@ def environment(make_environment) -> CombatEnvironment:
 @pytest.mark.parametrize("max_ticks,iterations,expected_tick",
                          [(0,0,0),
                           (1,1,1),
+                          (5,10,5),
+                          (1,10,1),
                           (100,1,1),
                           (100,99,99),
                           (100,100,100),
@@ -43,6 +45,25 @@ def test_tick(make_environment, max_ticks: int, iterations: int, expected_tick):
 def test_reset(environment, action_pairs: list[tuple[Action, Action]]):
     for ranger_action, chaser_action in action_pairs:
         environment.step(ranger_action, chaser_action)
+    environment.reset()
+    assert(environment.state.outcome == Outcome.ONGOING)
+    assert(environment.state.ranger.position == environment.config.ranger_start_position)
+    assert(environment.state.chaser.position == environment.config.chaser_start_position)
+    assert(environment.state.ranger.health == environment.config.ranger_stats.max_health)
+    assert(environment.state.chaser.health == environment.config.chaser_stats.max_health)
+    assert(environment.state.ranger.cooldown_remaining == 0)
+    assert(environment.state.chaser.cooldown_remaining == 0)
+    assert(environment.state.tick == 0)
+    
+def test_reset_manual_adjustment(environment):
+    environment.state.outcome = Outcome.DRAW
+    environment.state.ranger.position = 800
+    environment.state.chaser.position = -800
+    environment.state.ranger.health = 1
+    environment.state.chaser.health = 1
+    environment.state.ranger.cooldown_remaining = 2
+    environment.state.ranger.cooldown_remaining = 2
+    environment.state.tick = 50
     environment.reset()
     assert(environment.state.outcome == Outcome.ONGOING)
     assert(environment.state.ranger.position == environment.config.ranger_start_position)
@@ -84,8 +105,10 @@ def test_observations(environment, action_pairs: list[tuple[Action,Action]], uni
                           ])
 def test_outcome(make_environment, config: SimulationConfig, action_pairs: list[tuple[Action,Action]], expected_outcome: Outcome):
     environment = make_environment(config)
+    outcome = None
     for ranger_action, chaser_action in action_pairs:
-        environment.step(ranger_action, chaser_action)
-    assert(environment.state.outcome == expected_outcome)
+        outcome = environment.step(ranger_action, chaser_action)
+    assert environment.state.outcome == expected_outcome
+    assert outcome != None
     
 
