@@ -125,6 +125,31 @@ def test_observations(environment, action_pairs: list[tuple[Action,Action]], uni
         environment.step(ranger_action, chaser_action)
     observation = environment.observe(unit_id)
     assert observation == expected_observation
+
+@pytest.mark.parametrize("config, unit_id, expected_observation",
+                         [(SimulationConfig(
+                             ranger_stats=UnitStats("Ranger",15,10,10,10,5),
+                             ranger_start_position = 10,
+                             chaser_stats=UnitStats("Chaser",5,5,5,5,10),
+                             chaser_start_position=15),
+                           UnitId.RANGER,
+                           Observation(
+                               own_position=10,
+                               own_health=15,
+                               own_cooldown=0,
+                               enemy_position=15,
+                               enemy_health=5,
+                               enemy_cooldown=0,
+                               battlefield_size=32,
+                               ticks_remaining=100
+                           ))
+                          ])
+def test_asymmetric_observations(make_environment, config: SimulationConfig, unit_id: UnitId, expected_observation: Observation):
+    environment = make_environment(config)
+    environment.state.ranger.cooldown_remaining = config.ranger_stats.attack_cooldown
+    environment.state.chaser.cooldown_remaining = config.chaser_stats.attack_cooldown
+    observation = environment.observe(unit_id)
+    assert observation == expected_observation
     
 @pytest.mark.parametrize("config,action_pairs,expected_outcome",
                          [(SimulationConfig(),[],Outcome.ONGOING),
