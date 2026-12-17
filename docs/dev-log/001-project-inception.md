@@ -1,4 +1,5 @@
 # Experiment 001 — Developing the Combat Simulator
+## 2026-12-17
 
 ## Objective
 
