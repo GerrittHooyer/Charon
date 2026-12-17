@@ -57,14 +57,7 @@ def test_observations(iterations: int, config: SimulationConfig, ranger_actions:
     for i in range(0, iterations):
         environment.step(ranger_actions[i], chaser_actions[i])
     observation = environment.observe(unitId)
-    assert(observation.battlefield_size == expected_observation.battlefield_size)
-    assert(observation.ticks_remaining == expected_observation.ticks_remaining)
-    assert(observation.own_health == expected_observation.own_health)
-    assert(observation.enemy_health == expected_observation.enemy_health)
-    assert(observation.own_cooldown == expected_observation.own_cooldown)
-    assert(observation.enemy_cooldown == expected_observation.enemy_cooldown)
-    assert(observation.own_position == expected_observation.own_position)
-    assert(observation.enemy_position == expected_observation.enemy_position)
+    assert observation == expected_observation
     
 @pytest.mark.parametrize("iterations,config,ranger_actions,chaser_actions,expected_outcome",
                          [(0,SimulationConfig(),[],[],Outcome.ONGOING),
@@ -85,3 +78,5 @@ def test_outcome(iterations: int, config: SimulationConfig, ranger_actions: list
     for i in range(0, iterations):
         environment.step(ranger_actions[i], chaser_actions[i])
     assert(environment.state.outcome == expected_outcome)
+    
+

@@ -40,7 +40,7 @@ def test_movement(starting_position: int, ending_position: int, unitId: UnitId, 
                           [
                                 (0,0,1,1,UnitId.RANGER,Action.MOVE_RIGHT,UnitStats("Ranger",30,1,1,1,1),UnitStats("Chaser",30,1,1,1,1)),
                                 (1,1,0,0,UnitId.RANGER,Action.MOVE_LEFT,UnitStats("Ranger",30,1,1,1,1),UnitStats("Chaser",30,1,1,1,1)),
-                                (0,0,1,1,UnitId.CHASER,Action.MOVE_RIGHT,UnitStats("Ranger",30,1,1,1,1),UnitStats("Chaser",30,1,1,1,1)),
+                                (1,1,0,0,UnitId.CHASER,Action.MOVE_RIGHT,UnitStats("Ranger",30,1,1,1,1),UnitStats("Chaser",30,1,1,1,1)),
                                 (0,0,1,1,UnitId.CHASER,Action.MOVE_LEFT,UnitStats("Ranger",30,1,1,1,1),UnitStats("Chaser",30,1,1,1,1)),
                               ])  
 def test_collision(mover_starting_position: int, mover_ending_position: int, blocker_starting_position:int, blocker_ending_position: int, unitId: UnitId, action: Action, ranger_stats: UnitStats, chaser_stats: UnitStats):
