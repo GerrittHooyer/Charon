@@ -94,15 +94,32 @@ def test_attack_cooldown(
     assert environment.state.ranger.can_attack == expected_can_attack
     environment.step(Action.ATTACK, Action.WAIT)
     assert environment.state.chaser.health == expected_chaser_health
-        
+    
+@pytest.mark.parametrize("ranger_cooldown,attack_attempts,expected_chaser_health,expected_remaining_cooldown",
+                         [(0,3,27,0),
+                          (1,1,29,1),
+                          (1,2,29,0),
+                          (1,3,28,1),
+                          (3,4,29,0),
+                          (3,5,28,3),
+                          (3,9,27,3)])
+def test_continuous_attacks(make_environment, make_unit_stats, ranger_cooldown: int, attack_attempts: int, expected_chaser_health: int, expected_remaining_cooldown: int):
+    ranger_stats = make_unit_stats(attack_cooldown=ranger_cooldown)
+    chaser_stats = make_unit_stats()
+    config = SimulationConfig(ranger_stats=ranger_stats, chaser_stats=chaser_stats, ranger_start_position=10, chaser_start_position=11)
+    environment = make_environment(config)
+    for _ in range(attack_attempts):
+        environment.step(Action.ATTACK,Action.WAIT)
+    assert environment.state.chaser.health == expected_chaser_health
+    assert environment.state.ranger.cooldown_remaining == expected_remaining_cooldown 
     
 
 @pytest.mark.parametrize("ranger_position,ranger_cooldown,chaser_position,ticks,expected_cooldown",
-                         [(10,1,11,1,1),
+                         [(10,1,11,1,0),
                           (10,1,11,2,0),
                           (10,1,11,0,1),
-                          (10,5,11,5,1),
-                          (10,5,11,4,2)
+                          (10,5,11,5,0),
+                          (10,5,11,4,1)
                           ])
 def test_cooldown_progression(
         make_environment, 

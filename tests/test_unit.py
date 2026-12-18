@@ -19,7 +19,7 @@ def test_new_unit_health(make_unit_stats, expected_health: int):
                          [0,-1,-100])
 def test_invalid_health(make_unit_stats, invalid_health: int):
     with pytest.raises(ValueError) as exc_info:
-        stats = make_unit_stats(max_health=0)
+        make_unit_stats(max_health=invalid_health)
     assert exc_info.type is ValueError
     
 @pytest.mark.parametrize("ranger_damage",[-1,-100])

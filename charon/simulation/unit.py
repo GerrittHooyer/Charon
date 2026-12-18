@@ -9,17 +9,17 @@ class UnitStats:
             movement_speed: int
             ):
         if (len(name) == 0):
-            raise(ValueError)
+            raise(ValueError("Names must be longer than 0 characters."))
         if (max_health <= 0):
-            raise(ValueError)
+            raise(ValueError("Maximum health must be greater than 0."))
         if (attack_damage < 0): 
-            raise(ValueError)
+            raise(ValueError("Attack damage cannot be negative."))
         if(attack_range < 0):
-            raise(ValueError)
+            raise(ValueError("Attack range cannot be negative."))
         if(attack_cooldown < 0):
-            raise(ValueError)
-        if(attack_cooldown < 0):
-            raise(ValueError)
+            raise(ValueError(1004,"Attack cooldown cannot be negative."))
+        if(movement_speed < 0):
+            raise(ValueError("Movement speed cannot be negative."))
         self.name = name
         self.max_health = max_health
         self.attack_damage = attack_damage
@@ -48,6 +48,8 @@ class Unit:
         return self.cooldown_remaining == 0
 
     def take_damage(self, amount: int) -> None:
+        if amount < 0:
+            raise(ValueError("'amount' in take_damage cannot be negative."))
         self.health = max(self.health - amount, 0)
         self.health = min(self.health, self.stats.max_health)
         
