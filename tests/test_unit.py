@@ -1,6 +1,7 @@
 import pytest
 from charon.simulation.unit import Unit, UnitStats
 
+
 def test_new_unit_initial_state(unit, unit_stats):
     assert unit.health == unit_stats.max_health
     assert unit.can_attack
@@ -8,25 +9,33 @@ def test_new_unit_initial_state(unit, unit_stats):
     assert unit.is_alive
     assert unit.position == 0
     
+@pytest.mark.parametrize("invalid_stats", [
+    {"name": ""},
+    {"max_health": 0},
+    {"max_health": -1},
+    {"attack_damage": -1},
+    {"attack_range": -1},
+    {"attack_cooldown": -1},
+    {"movement_speed": -1},
+])
+def test_invalid_unit_stats(make_unit_stats, invalid_stats):
+    with pytest.raises(ValueError):
+        make_unit_stats(**invalid_stats)
+        
+def test_invalid_damage(unit):
+    initial_health = unit.health
+
+    with pytest.raises(ValueError):
+        unit.take_damage(-1)
+
+    assert unit.health == initial_health
+    
 @pytest.mark.parametrize("expected_health",
                          [30,40,1])
 def test_new_unit_health(make_unit_stats, expected_health: int):
     stats = make_unit_stats(max_health = expected_health)
     unit = Unit(stats, 0)
     assert unit.health == expected_health
-    
-@pytest.mark.parametrize("invalid_health",
-                         [0,-1,-100])
-def test_invalid_health(make_unit_stats, invalid_health: int):
-    with pytest.raises(ValueError) as exc_info:
-        make_unit_stats(max_health=invalid_health)
-    assert exc_info.type is ValueError
-    
-@pytest.mark.parametrize("ranger_damage",[-1,-100])
-def test_invalid_attack_damage(make_unit_stats, ranger_damage: int):
-    with pytest.raises(ValueError) as exc_info:
-        make_unit_stats(attack_damage=ranger_damage)
-    assert exc_info.type == ValueError
 
 @pytest.mark.parametrize("iterations, damage, expected_health", 
                          [(1,5,25),
