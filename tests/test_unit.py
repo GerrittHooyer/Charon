@@ -9,17 +9,24 @@ def test_new_unit_initial_state(unit, unit_stats):
     assert unit.position == 0
     
 @pytest.mark.parametrize("expected_health",
-                         [30,40,1,0])
-def test_new_unit_health(expected_health: int):
-    stats = UnitStats(
-        name="",
-        max_health = expected_health,
-        attack_damage=0,
-        attack_range=0,
-        attack_cooldown=0,
-        movement_speed=0)
+                         [30,40,1])
+def test_new_unit_health(make_unit_stats, expected_health: int):
+    stats = make_unit_stats(max_health = expected_health)
     unit = Unit(stats, 0)
     assert unit.health == expected_health
+    
+@pytest.mark.parametrize("invalid_health",
+                         [0,-1,-100])
+def test_invalid_health(make_unit_stats, invalid_health: int):
+    with pytest.raises(ValueError) as exc_info:
+        stats = make_unit_stats(max_health=0)
+    assert exc_info.type is ValueError
+    
+@pytest.mark.parametrize("ranger_damage",[-1,-100])
+def test_invalid_attack_damage(make_unit_stats, ranger_damage: int):
+    with pytest.raises(ValueError) as exc_info:
+        make_unit_stats(attack_damage=ranger_damage)
+    assert exc_info.type == ValueError
 
 @pytest.mark.parametrize("iterations, damage, expected_health", 
                          [(1,5,25),

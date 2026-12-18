@@ -8,6 +8,18 @@ class UnitStats:
             attack_cooldown: int,
             movement_speed: int
             ):
+        if (len(name) == 0):
+            raise(ValueError)
+        if (max_health <= 0):
+            raise(ValueError)
+        if (attack_damage < 0): 
+            raise(ValueError)
+        if(attack_range < 0):
+            raise(ValueError)
+        if(attack_cooldown < 0):
+            raise(ValueError)
+        if(attack_cooldown < 0):
+            raise(ValueError)
         self.name = name
         self.max_health = max_health
         self.attack_damage = attack_damage
@@ -25,6 +37,7 @@ class Unit:
         self.health = stats.max_health
         self.position = position
         self.cooldown_remaining = 0
+        self.just_attacked = False
 
     @property
     def is_alive(self):
@@ -35,11 +48,15 @@ class Unit:
         return self.cooldown_remaining == 0
 
     def take_damage(self, amount: int) -> None:
-        self.health = self.health - amount if self.health - amount > 0 else 0
-
+        self.health = max(self.health - amount, 0)
+        self.health = min(self.health, self.stats.max_health)
+        
     def tick_cooldown(self) -> None:
-        self.cooldown_remaining = self.cooldown_remaining - 1 if self.cooldown_remaining > 0 else 0
-
+        if not self.just_attacked:
+            self.cooldown_remaining = max(self.cooldown_remaining - 1, 0)
+        else:
+            self.just_attacked = False
+        
     def distance_to(self, other: Unit) -> int:
         return abs(self.position - other.position)
 

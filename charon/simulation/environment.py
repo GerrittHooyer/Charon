@@ -91,6 +91,7 @@ class CombatEnvironment:
             if attacking_unit.distance_to(enemy_unit) <= attacking_unit.stats.attack_range and attacking_unit.can_attack:
                 enemy_unit.take_damage(attacking_unit.stats.attack_damage)
                 attacking_unit.cooldown_remaining = attacking_unit.stats.attack_cooldown
+                attacking_unit.just_attacked = True
     
     def _update_cooldown(self):
         self.state.ranger.tick_cooldown()
