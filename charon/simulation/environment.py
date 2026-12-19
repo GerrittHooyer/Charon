@@ -22,10 +22,9 @@ class CombatEnvironment:
 
     def step(
         self,
-        ranger_action: Action, 
+        ranger_action: Action,
         chaser_action: Action) -> Outcome:
-        if self.state.outcome == Outcome.ONGOING:     
-
+        if self.state.outcome == Outcome.ONGOING:
             self._resolve_movement(
                 ranger_action=ranger_action,
                 chaser_action=chaser_action)
@@ -35,7 +34,7 @@ class CombatEnvironment:
             )
             self.state.tick = self.state.tick + 1 if self.state.tick < self.config.max_ticks else self.state.tick
             self._update_cooldown()
-            self.state.outcome = self._determine_outcome()               
+            self.state.outcome = self._determine_outcome()
         return self.state.outcome
 
     def observe(self, unitId: UnitId) -> Observation:

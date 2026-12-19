@@ -143,3 +143,46 @@ def test_cooldown_progression(
     for _ in range(ticks):
         environment.step(Action.WAIT, Action.WAIT)
     assert environment.state.ranger.cooldown_remaining == expected_cooldown
+
+def test_movement_attack_interaction(make_environment, make_unit_stats):
+    ranger_stats = make_unit_stats(attack_range=1, attack_damage=1, attack_cooldown=1)
+    chaser_stats = make_unit_stats()
+    config = SimulationConfig(
+        ranger_stats=ranger_stats,
+        chaser_stats=chaser_stats,
+        ranger_start_position=10,
+        chaser_start_position=11
+    )
+    environment = make_environment(config)
+    environment.step(Action.ATTACK, Action.MOVE_RIGHT)
+    assert environment.state.chaser.health == environment.state.chaser.stats.max_health
+
+@pytest.mark.parametrize("ranger_action,chaser_action,expected_outcome",
+                         [(Action.ATTACK, Action.WAIT, Outcome.RANGER_WIN),
+                          (Action.WAIT, Action.ATTACK, Outcome.CHASER_WIN),
+                          (Action.ATTACK, Action.ATTACK, Outcome.DRAW)])
+def test_combat_outcome(make_environment, make_unit_stats, ranger_action: Action, chaser_action: Action, expected_outcome: Outcome):
+    ranger_stats = make_unit_stats(max_health=1,attack_range=1, attack_damage=1, attack_cooldown=1)
+    chaser_stats = make_unit_stats(max_health=1,attack_range=1, attack_damage=1, attack_cooldown=1)
+    config = SimulationConfig(
+        ranger_stats=ranger_stats,
+        chaser_stats=chaser_stats,
+        ranger_start_position=10,
+        chaser_start_position=11
+    )
+    environment = make_environment(config)
+    environment.step(ranger_action, chaser_action)
+    assert environment.state.outcome == expected_outcome
+
+@pytest.mark.parametrize("ranger_action,chaser_action,expected_outcome",
+                         [(Action.ATTACK, Action.WAIT, Outcome.RANGER_WIN),
+                          (Action.WAIT, Action.ATTACK, Outcome.CHASER_WIN),
+                          (Action.ATTACK, Action.ATTACK, Outcome.DRAW),
+                          (Action.WAIT, Action.WAIT, Outcome.TIMEOUT)])
+def test_final_tick_combat(make_environment, make_unit_stats, ranger_action: Action, chaser_action: Action, expected_outcome: Outcome):
+    ranger_stats = make_unit_stats(max_health=1,attack_range=1, attack_damage=1, attack_cooldown=1)
+    chaser_stats = make_unit_stats(max_health=1,attack_range=1, attack_damage=1, attack_cooldown=1)
+    config = SimulationConfig(ranger_stats=ranger_stats, chaser_stats=chaser_stats, ranger_start_position=10, chaser_start_position=11, max_ticks=1)
+    environment = make_environment(config)  
+    environment.step(ranger_action, chaser_action)
+    assert environment.state.outcome == expected_outcome
